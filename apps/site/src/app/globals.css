@@ -1,17 +1,5 @@
 @import "tailwindcss";
-
-@theme inline {
-  --color-hero: #ff5a1f;
-  --color-hero-hover: #e64e16;
-  --color-ink: #0a0a0a;
-  --color-paper: #f7f5f0;
-  --color-grid: #8c8c88;
-  --color-signal: #ff2d2d;
-
-  --font-display: var(--font-public-sans), sans-serif;
-  --font-body: var(--font-instrument-sans), sans-serif;
-  --font-mono: var(--font-jetbrains-mono), monospace;
-}
+@import "@rvnw/tokens/tokens.css";
 
 * {
   box-sizing: border-box;

@@ -1,0 +1,38 @@
+@theme inline {
+  /* Color — from apps/site/src/app/globals.css (shipped values) */
+  --color-hero: #ff5a1f;
+  --color-hero-hover: #e64e16;
+  --color-ink: #0a0a0a;
+  --color-paper: #f7f5f0;
+  --color-grid: #8c8c88;
+  --color-signal: #ff2d2d;
+
+  /* Font variable names — each consuming app must call next/font/google
+     itself and bind these exact --font-* variable names; see README.md */
+  --font-display: var(--font-public-sans), sans-serif;
+  --font-body: var(--font-instrument-sans), sans-serif;
+  --font-mono: var(--font-jetbrains-mono), monospace;
+
+  /* Spacing scale — from Design Tokens.md, not previously encoded as
+     Tailwind theme values anywhere. Deliberately namespaced --space-*
+     (not --spacing-*): Tailwind v4 treats --spacing-<n> as a direct
+     override of its built-in numeric spacing scale (p-4, gap-8, etc.),
+     so defining --spacing-4: 4px here would silently redefine every
+     existing p-4/m-8/gap-4 utility across apps/site from a multiplier
+     of --spacing (0.25rem) to a fixed 4px. These are reference values
+     only, consumed via arbitrary-value syntax, e.g. p-[var(--space-24)]. */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-96: 96px;
+  --space-128: 128px;
+
+  /* Radius — structural surfaces are sharp; buttons/tags override to
+     pill-shape at the component level per Design Tokens.md */
+  --radius-structural: 4px;
+}
