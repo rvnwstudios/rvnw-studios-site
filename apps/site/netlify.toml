@@ -1,3 +1,6 @@
+[build]
+  base = "apps/site"
+
 [build.environment]
   # Turbopack's build cache can contain server-only env values (e.g.
   # RESEND_API_KEY) as part of its internal state — never in shipped
