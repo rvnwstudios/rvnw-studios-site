@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "./logout/actions";
 
@@ -23,6 +24,12 @@ export default async function Home() {
       <p className="text-sm text-[color:var(--color-grid)]">
         Signed in as {user.email}
       </p>
+      <Link
+        href="/clients"
+        className="font-mono text-xs tracking-[0.15em] text-grid uppercase underline underline-offset-4"
+      >
+        Clients
+      </Link>
       <form action={logout}>
         <button
           type="submit"
