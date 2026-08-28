@@ -3,7 +3,9 @@ import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getClient } from "@/lib/clients";
+import { listContactsForClient } from "@/lib/contacts";
 import { updateClientRecord } from "../actions";
+import { ContactsSection } from "./ContactsSection";
 
 export const metadata: Metadata = {
   title: "Client — RVNW HQ",
@@ -35,6 +37,8 @@ export default async function ClientDetailPage({
   if (!client) {
     notFound();
   }
+
+  const contacts = await listContactsForClient(id);
 
   const updateWithId = updateClientRecord.bind(null, id);
 
@@ -119,6 +123,8 @@ export default async function ClientDetailPage({
           Save
         </button>
       </form>
+
+      <ContactsSection clientId={id} contacts={contacts} />
     </main>
   );
 }
