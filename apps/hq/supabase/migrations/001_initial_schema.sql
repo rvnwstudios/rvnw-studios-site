@@ -11,6 +11,16 @@
 -- reviewable RLS policy instead of `USING (true)` for `authenticated`.
 -- Task 5 (admin auth) inserts the one admin row; this migration only
 -- creates the table and its policy.
+--
+-- RLS policies alone are not sufficient for PostgREST access: Postgres
+-- checks table-level GRANTs before RLS is even evaluated, and grants
+-- are not automatic for new tables. Every table below gets an explicit
+-- GRANT to `authenticated` at the end of this file (see "Grants"). This
+-- is not a permissive default — it only decides which commands the
+-- `authenticated` role may attempt; RLS policies still decide which
+-- rows. `anon` gets no grants at all in this migration, matching the
+-- zero-anon-policy stance above: a future migration adding an
+-- anon-accessible policy must add its GRANT alongside it.
 
 create extension if not exists pgcrypto;
 
@@ -564,3 +574,43 @@ create policy "admin_select" on events
   for select
   to authenticated
   using (public.is_admin());
+
+-- ---------------------------------------------------------------------
+-- Grants — required alongside RLS policies, not instead of them. See
+-- the header note above: without these, PostgREST/postgres denies
+-- `authenticated` before RLS policies are ever evaluated. `anon` is
+-- deliberately granted nothing here.
+-- ---------------------------------------------------------------------
+
+grant usage on schema public to authenticated;
+
+grant select, insert, update, delete on
+  admin_users,
+  clients,
+  contacts,
+  proposals,
+  proposal_line_items,
+  projects,
+  project_milestones,
+  project_scope_items,
+  files,
+  deliverables,
+  invoices,
+  invoice_line_items,
+  payments,
+  portal_users,
+  requests,
+  messages,
+  updates,
+  tasks,
+  subtasks,
+  task_comments,
+  labels,
+  task_labels,
+  events
+to authenticated;
+
+-- Ensures any table added by a later migration also gets this grant
+-- automatically, so this class of bug can't recur silently.
+alter default privileges in schema public
+  grant select, insert, update, delete on tables to authenticated;
