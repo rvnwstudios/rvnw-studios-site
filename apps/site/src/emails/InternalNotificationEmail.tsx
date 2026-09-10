@@ -9,6 +9,7 @@ const SITE_URL = "https://rvnwstudios.com";
 
 interface Props extends InquiryInput {
   submittedAt: string;
+  phoneSuspicious?: boolean;
 }
 
 function Field({ label, value }: { label: string; value: string }) {
@@ -40,6 +41,7 @@ export default function InternalNotificationEmail({
   budget,
   timeline,
   submittedAt,
+  phoneSuspicious,
 }: Props) {
   return (
     <Html>
@@ -95,7 +97,7 @@ export default function InternalNotificationEmail({
             <Section style={{ backgroundColor: "#1D1D1B", border: "1px solid #2A2A2A", borderRadius: "12px", padding: "24px 28px" }}>
               <Field label="Name" value={name} />
               <Field label="Email" value={email} />
-              <Field label="Phone" value={phone ?? ""} />
+              <Field label="Phone" value={phone ? `${phone}${phoneSuspicious ? "  ⚠ flagged as possibly fake" : ""}` : ""} />
               <Field label="Company" value={company ?? ""} />
               <Field label="Vertical" value={vertical ?? ""} />
               <Field label="Disciplines" value={disciplines.join(", ")} />

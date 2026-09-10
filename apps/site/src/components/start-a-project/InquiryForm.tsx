@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { SubmitButton } from "../motion/SubmitButton";
 import { BUDGET_RANGES, DISCIPLINES, TIMELINES, VERTICALS } from "@/lib/inquiry";
 
@@ -59,6 +60,19 @@ export function InquiryForm() {
   const containerRef = useRef<HTMLFormElement>(null);
   const [minHeight, setMinHeight] = useState<number>();
 
+  // Anti-bot: honeypot field a bot's autofill will populate but a real
+  // (sighted, keyboard, or screen-reader) user never reaches, plus the
+  // timestamp of when the form mounted for the time-trap check below.
+  const [honeypot, setHoneypot] = useState("");
+  const [formLoadedAt] = useState(() => Date.now());
+
+  // Additional layer: Cloudflare Turnstile, in managed mode (invisible
+  // unless Cloudflare's risk scoring calls for an interactive check).
+  // Runs automatically on mount (default `execution: "render"`); the
+  // resulting token rides along in the submit payload.
+  const turnstileRef = useRef<TurnstileInstance>(null);
+  const [turnstileToken, setTurnstileToken] = useState("");
+
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setValues((v) => ({ ...v, [key]: value }));
   }
@@ -94,7 +108,7 @@ export function InquiryForm() {
       const res = await fetch("/api/inquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, company_website: honeypot, formLoadedAt, turnstileToken }),
       });
 
       if (!res.ok) {
@@ -130,6 +144,34 @@ export function InquiryForm() {
 
   return (
     <form ref={containerRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
+      {/* Honeypot: invisible to real users, but a form-filling bot's
+          autofill will populate this "company_website" field, which
+          flags the submission as spam on the server. */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          left: "-9999px",
+          top: "-9999px",
+          height: 0,
+          width: 0,
+          overflow: "hidden",
+          opacity: 0,
+        }}
+      >
+        <label htmlFor="company_website">Company Website</label>
+        <input
+          type="text"
+          id="company_website"
+          name="company_website"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+        />
+      </div>
+
       <div>
         <label htmlFor="name" className={labelClass}>
           Name
@@ -311,6 +353,23 @@ export function InquiryForm() {
       </div>
 
       {submitError && <p className={errorClass}>{submitError}</p>}
+
+      {/* Not visually hidden like the honeypot above: in managed mode
+          Cloudflare occasionally needs to show a real, clickable
+          interactive challenge for a session it flags as risky-but-maybe-
+          legitimate. `appearance: "interaction-only"` keeps it taking up
+          no space until that happens, but it must stay interactable. */}
+      <Turnstile
+        ref={turnstileRef}
+        siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
+        onSuccess={(token) => setTurnstileToken(token)}
+        onExpire={() => {
+          setTurnstileToken("");
+          turnstileRef.current?.reset();
+        }}
+        onError={() => setTurnstileToken("")}
+        options={{ appearance: "interaction-only" }}
+      />
 
       <SubmitButton
         type="submit"
