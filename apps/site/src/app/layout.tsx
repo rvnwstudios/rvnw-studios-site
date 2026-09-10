@@ -21,10 +21,24 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500", "600"],
 });
 
+const title = "RVNW Studios — Brand, Web, and Product for Businesses Ready to Move";
+const description =
+  "A digital studio building brand identity, websites, and product experiences. Scoped to the work, not a tier.";
+
 export const metadata: Metadata = {
-  title: "RVNW Studios — Brand, Web, and Product for Businesses Ready to Move",
-  description:
-    "A digital studio building brand identity, websites, and product experiences. Scoped to the work, not a tier.",
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    type: "website",
+    siteName: "RVNW Studios",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
