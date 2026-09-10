@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Public_Sans, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { CookieConsent } from "@/components/CookieConsent";
 import "./globals.css";
 
 const publicSans = Public_Sans({
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <SmoothScroll />
         {children}
+        <CookieConsent />
       </body>
     </html>
   );
