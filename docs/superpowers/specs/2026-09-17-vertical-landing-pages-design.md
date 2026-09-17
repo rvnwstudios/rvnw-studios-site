@@ -1,7 +1,7 @@
 # Vertical Landing Pages — Design Spec
 
 Date: 2026-09-17
-Status: Approved for planning
+Status: Approved / Ready for Implementation
 
 ## Purpose
 
@@ -51,6 +51,29 @@ Each page is a Next 16 async server component reading its own
 `searchParams: Promise<{ [key: string]: string | string[] | undefined }>`
 (for incoming UTM params) — same async-params convention already used in
 `src/app/projects/[slug]/page.tsx`.
+
+## Narrative structure (per page)
+
+Every page follows the same underlying beat structure, but each vertical
+gets its own audience, friction, and proof — this is what keeps the three
+pages from reading as one template with swapped labels:
+
+`audience → business friction → RVNW intervention → expected change → proof → CTA`
+
+Mapped onto the shared components:
+
+1. **Audience** — `VerticalHero` (who this page is for, stated plainly in
+   the eyebrow/headline, e.g. "For Multi-Provider Aesthetics Practices").
+2. **Business friction** — `IndustryProblem` (the specific gap between
+   traffic and qualified revenue for that vertical).
+3. **RVNW intervention** — `WhatChanges` (what RVNW actually changes,
+   vertical-specific transformation areas).
+4. **Expected change** — `JourneyFlow` (the ideal customer journey once the
+   system is in place — different steps per vertical, not a shared graphic).
+5. **Proof** — `RelevantWork` (real, existing case studies, framed around
+   the problem solved rather than fabricated metrics).
+6. **CTA** — `VerticalCapabilities` and `WhyRvnw` reinforce the case just
+   ahead of the final `CtaSection` conversion.
 
 ## Shared components
 
@@ -115,12 +138,17 @@ export const VERTICAL_TO_INQUIRY_CATEGORY: Record<VerticalSlug, (typeof VERTICAL
   "fitness-performance": "Sports & Fitness",
 };
 
+// First slug in each list is the lead/featured card.
 export const VERTICAL_PROJECT_SLUGS: Record<VerticalSlug, string[]> = {
-  "aesthetics-healthcare": ["push-play", "moneysmith", "carters-essentials"],
-  "home-services": ["staxx-extreme", "thread-house-ink"], // staxx-extreme is lead
-  "fitness-performance": ["hitters-quarters", "push-play"], // hitters-quarters is lead
+  "aesthetics-healthcare": ["carters-essentials", "thread-house-ink", "moneysmith"],
+  "home-services": ["moneysmith", "thread-house-ink", "push-play"],
+  "fitness-performance": ["hitters-quarters", "push-play", "staxx-extreme"],
 };
 ```
+
+All six slugs (`carters-essentials`, `staxx-extreme`, `thread-house-ink`,
+`moneysmith`, `push-play`, `hitters-quarters`) were confirmed live in the
+production Sanity dataset via a direct GROQ query during spec review.
 
 This is the *only* new "data layer" — everything else (case-study content,
 images) stays in Sanity via existing queries.
@@ -164,9 +192,20 @@ Flow:
 6. `api/inquiry/route.ts`'s insert statement gains the corresponding columns
    (additive — existing generic `/start-a-project` visits without any
    params simply insert `null` for all seven).
-7. `InternalNotificationEmail.tsx` gains an additive "Source" block showing
-   attribution when present; the stored row remains the source of truth per
-   your instruction, the email is a convenience view.
+7. `InternalNotificationEmail.tsx` gains an additive, compact "Source"
+   block: vertical + source page always shown when present, and only the
+   individual `utm_*` fields that actually have a value — no empty
+   attribution rows rendered. The stored row remains the source of truth
+   per your instruction; the email is a convenience view.
+
+`source_vertical` stores the landing-page slug (e.g. `home-services`);
+`source_page` stores the actual request pathname (e.g. `/for/home-services`).
+UTM columns are only populated when the corresponding `utm_*` query param
+was actually present on the incoming request — nothing is defaulted or
+backfilled. No internal UTM parameters are generated for ordinary site
+navigation (homepage, `/projects`, direct `/start-a-project` visits) — this
+mechanism only activates for traffic arriving via `/for/<slug>` with real
+query params.
 
 No cookies, no localStorage, no cross-session persistence — attribution
 lives entirely in the URL for the duration of a single visit-to-submission
@@ -177,20 +216,32 @@ flow, matching your explicit constraint.
 `apps/site/src/lib/analytics.ts` (new, tiny, no dependency):
 
 ```ts
-export function trackEvent(event: string, properties: Record<string, unknown>) {
+export interface CtaEventPayload {
+  event: "cta_click";
+  cta_id: string;
+  cta_label: string;
+  source_vertical: VerticalSlug;
+  source_page: string;
+  destination: string;
+}
+
+export function trackEvent(payload: CtaEventPayload) {
   if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent("rvnw:analytics", { detail: { event, ...properties } }));
+  window.dispatchEvent(new CustomEvent("rvnw:analytics", { detail: payload }));
 }
 ```
 
-Every primary CTA on the three pages gets an `onClick` calling
-`trackEvent("cta_click", { vertical, location, cta: "start-conversation", destination })`
-plus matching `data-event`/`data-vertical`/`data-location`/`data-cta`
-attributes — `CtaButton` already spreads arbitrary props onto its underlying
-`motion.a`, so this requires zero changes to `CtaButton` itself. The event
-goes nowhere yet (no listener attached) — that's intentional per your
-instructions; a future analytics adapter attaches by listening for
-`rvnw:analytics` without touching any component.
+Every primary conversion CTA on the three pages — hero, mid-page (e.g. after
+`RelevantWork`/`VerticalCapabilities`), and the final `CtaSection` — gets an
+`onClick` calling `trackEvent(...)` with a distinct `cta_id` per location
+(e.g. `hero-cta`, `midpage-cta`, `final-cta`), plus matching
+`data-event="cta_click"` / `data-cta-id` / `data-source-vertical` /
+`data-source-page` attributes — `CtaButton` already spreads arbitrary props
+onto its underlying `motion.a`, so this requires zero changes to `CtaButton`
+itself. The event goes nowhere yet (no listener attached) — that's
+intentional per your instructions; a future analytics adapter attaches by
+listening for `rvnw:analytics` without touching any component. No GA4,
+Plausible, PostHog, or other vendor is installed as part of this work.
 
 ## SEO / metadata
 
@@ -237,6 +288,16 @@ verified rather than assumed).
 - Confirm homepage, `/projects`, `/projects/[slug]`, and `/start-a-project`
   are visually and functionally unchanged (`CtaSection`'s prop additions are
   additive-only with matching defaults).
+
+## Implementation ground rule
+
+Before writing any new file, read the current implementation of each of
+these in full: `CtaSection.tsx`, `InquiryForm.tsx`, the inquiry API route +
+`inquiry.ts` schema, an existing migration file under `scripts/db/`,
+`ProjectCard.tsx`/`src/lib/projects.ts`, and one existing page's `metadata`
+export. Do not invent a parallel pattern (a second migration convention, a
+second metadata shape, a second CTA component) where the repo already has
+an established one.
 
 ## Open items carried into implementation (already decided, listed for traceability)
 
