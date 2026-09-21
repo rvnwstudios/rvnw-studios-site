@@ -37,7 +37,6 @@ export const VERTICAL_PROJECT_SLUGS: Record<VerticalSlug, string[]> = {
 };
 
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
-type UtmKey = (typeof UTM_KEYS)[number];
 
 export interface Attribution {
   sourceVertical: VerticalSlug | null;
