@@ -1,4 +1,9 @@
+"use client";
+
+import type { ReactNode } from "react";
 import { CtaButton } from "./motion/CtaButton";
+import { trackEvent } from "@/lib/analytics";
+import type { VerticalSlug } from "@/lib/verticals";
 
 const disciplines = [
   "Strategy",
@@ -9,7 +14,43 @@ const disciplines = [
   "Growth & Retention",
 ];
 
-export function CtaSection({ eyebrow = "06 — Get started" }: { eyebrow?: string }) {
+export function CtaSection({
+  eyebrow = "06 — Get started",
+  headline = (
+    <>
+      Work Scoped to What
+      <br />
+      You Need. Priced the
+      <br />
+      Same Way.
+    </>
+  ),
+  supportingText = "Tell us about your project. We'll scope it and price it from there.",
+  ctaHref = "/start-a-project",
+  ctaId = "final-cta",
+  sourceVertical = null,
+  sourcePage = null,
+}: {
+  eyebrow?: string;
+  headline?: ReactNode;
+  supportingText?: string;
+  ctaHref?: string;
+  ctaId?: string;
+  sourceVertical?: VerticalSlug | null;
+  sourcePage?: string | null;
+}) {
+  function handleClick() {
+    if (!sourceVertical || !sourcePage) return;
+    trackEvent({
+      event: "cta_click",
+      cta_id: ctaId,
+      cta_label: "Start a Project",
+      source_vertical: sourceVertical,
+      source_page: sourcePage,
+      destination: ctaHref,
+    });
+  }
+
   return (
     <section
       id="cta"
@@ -26,21 +67,22 @@ export function CtaSection({ eyebrow = "06 — Get started" }: { eyebrow?: strin
 
       <div className="flex flex-1 flex-col justify-center">
         <h2 className="max-w-[1200px] font-display text-[32px] leading-[1.05] font-semibold text-paper sm:text-[44px] sm:leading-[1] md:text-[56px] lg:text-[72px] lg:leading-[0.97] xl:text-[92px] 2xl:text-[116px]">
-          Work Scoped to What
-          <br />
-          You Need. Priced the
-          <br />
-          Same Way.
+          {headline}
         </h2>
         <div className="mt-12 flex flex-col items-start gap-8 sm:mt-16 sm:flex-row sm:flex-wrap sm:items-center sm:gap-12">
           <CtaButton
-            href="/start-a-project"
+            href={ctaHref}
+            onClick={handleClick}
+            data-event="cta_click"
+            data-cta-id={ctaId}
+            data-source-vertical={sourceVertical ?? undefined}
+            data-source-page={sourcePage ?? undefined}
             className="btn-hero inline-block w-full rounded-full px-10 py-5 text-center font-mono text-base font-semibold tracking-[0.03em] text-ink sm:w-auto"
           >
             Start a Project
           </CtaButton>
           <p className="max-w-[380px] font-body text-lg leading-relaxed text-grid text-pretty">
-            Tell us about your project. We&apos;ll scope it and price it from there.
+            {supportingText}
           </p>
         </div>
       </div>
