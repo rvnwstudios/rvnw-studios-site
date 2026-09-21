@@ -73,6 +73,13 @@ export const inquirySchema = z.object({
   disciplines: z.array(z.enum(DISCIPLINES)).optional().default([]),
   budget: z.enum(BUDGET_RANGES).optional().or(z.literal("")),
   timeline: z.enum(TIMELINES).optional().or(z.literal("")),
+  sourceVertical: z.string().trim().max(64).optional().or(z.literal("")),
+  sourcePage: z.string().trim().max(200).optional().or(z.literal("")),
+  utmSource: z.string().trim().max(200).optional().or(z.literal("")),
+  utmMedium: z.string().trim().max(200).optional().or(z.literal("")),
+  utmCampaign: z.string().trim().max(200).optional().or(z.literal("")),
+  utmContent: z.string().trim().max(200).optional().or(z.literal("")),
+  utmTerm: z.string().trim().max(200).optional().or(z.literal("")),
 });
 
 export type InquiryInput = z.infer<typeof inquirySchema>;
