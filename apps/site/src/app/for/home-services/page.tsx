@@ -7,11 +7,10 @@ import { JourneyFlow } from "@/components/verticals/JourneyFlow";
 import { RelevantWork } from "@/components/verticals/RelevantWork";
 import { MidPageCta } from "@/components/verticals/MidPageCta";
 import { CtaSection } from "@/components/CtaSection";
-import { VERTICAL_PROJECT_SLUGS } from "@/lib/verticals";
+import { VERTICAL_PROJECT_SLUGS, buildAttributionQuery } from "@/lib/verticals";
 
 const SOURCE_VERTICAL = "home-services" as const;
 const SOURCE_PAGE = "/for/home-services";
-const CTA_HREF = `/start-a-project?vertical=${SOURCE_VERTICAL}&source_page=${encodeURIComponent(SOURCE_PAGE)}`;
 
 export const metadata: Metadata = {
   title: "Home Services & Contractors — RVNW Studios",
@@ -21,15 +20,26 @@ export const metadata: Metadata = {
     title: "Home Services & Contractors — RVNW Studios",
     description:
       "For established contractors and home services businesses: turn local search traffic into qualified projects.",
+    type: "website",
+    siteName: "RVNW Studios",
+    images: ["/opengraph-image"],
   },
   twitter: {
+    card: "summary_large_image",
     title: "Home Services & Contractors — RVNW Studios",
     description:
       "For established contractors and home services businesses: turn local search traffic into qualified projects.",
+    images: ["/opengraph-image"],
   },
 };
 
-export default function HomeServicesPage() {
+export default async function HomeServicesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const CTA_HREF = `/start-a-project?${buildAttributionQuery(SOURCE_VERTICAL, SOURCE_PAGE, await searchParams)}`;
+
   return (
     <>
       <Nav />
