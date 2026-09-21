@@ -42,7 +42,7 @@ export async function RelevantWork({
             key={project._id}
             project={project}
             height={420}
-            priority={i === 0}
+            sizes="(min-width: 640px) 50vw, 100vw"
             className={i === 0 && projects.length > 2 ? "sm:col-span-2" : undefined}
           />
         ))}

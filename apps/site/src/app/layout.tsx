@@ -27,6 +27,7 @@ const description =
   "A digital studio building brand identity, websites, and product experiences. Scoped to the work, not a tier.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://rvnwstudios.com"),
   title,
   description,
   openGraph: {
