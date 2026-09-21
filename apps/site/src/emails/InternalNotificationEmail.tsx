@@ -40,6 +40,13 @@ export default function InternalNotificationEmail({
   disciplines = [],
   budget,
   timeline,
+  sourceVertical,
+  sourcePage,
+  utmSource,
+  utmMedium,
+  utmCampaign,
+  utmContent,
+  utmTerm,
   submittedAt,
   phoneSuspicious,
 }: Props) {
@@ -117,6 +124,20 @@ export default function InternalNotificationEmail({
               </Row>
             </Section>
           </Section>
+
+          {(sourceVertical || sourcePage || utmSource || utmMedium || utmCampaign || utmContent || utmTerm) && (
+            <Section style={{ padding: "16px 40px 0" }}>
+              <Section style={{ backgroundColor: "#141414", border: "1px solid #2A2A2A", borderRadius: "12px", padding: "20px 24px" }}>
+                <Field label="Source" value={sourceVertical ?? ""} />
+                <Field label="Page" value={sourcePage ?? ""} />
+                <Field label="UTM Source" value={utmSource ?? ""} />
+                <Field label="UTM Medium" value={utmMedium ?? ""} />
+                <Field label="UTM Campaign" value={utmCampaign ?? ""} />
+                <Field label="UTM Content" value={utmContent ?? ""} />
+                <Field label="UTM Term" value={utmTerm ?? ""} />
+              </Section>
+            </Section>
+          )}
 
           <Section style={{ padding: "28px 40px 0" }}>
             <Link

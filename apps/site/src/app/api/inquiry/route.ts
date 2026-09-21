@@ -153,8 +153,14 @@ export async function POST(request: NextRequest) {
   // which is why this isn't awaited into the error response below.
   try {
     await sql`
-      insert into inquiries (name, email, phone, company, project_details, vertical, disciplines, budget, timeline)
-      values (${data.name}, ${data.email}, ${data.phone || null}, ${data.company || null}, ${data.projectDetails}, ${data.vertical || null}, ${data.disciplines}, ${data.budget || null}, ${data.timeline || null})
+      insert into inquiries (
+        name, email, phone, company, project_details, vertical, disciplines, budget, timeline,
+        source_vertical, source_page, utm_source, utm_medium, utm_campaign, utm_content, utm_term
+      )
+      values (
+        ${data.name}, ${data.email}, ${data.phone || null}, ${data.company || null}, ${data.projectDetails}, ${data.vertical || null}, ${data.disciplines}, ${data.budget || null}, ${data.timeline || null},
+        ${data.sourceVertical || null}, ${data.sourcePage || null}, ${data.utmSource || null}, ${data.utmMedium || null}, ${data.utmCampaign || null}, ${data.utmContent || null}, ${data.utmTerm || null}
+      )
     `;
   } catch (err) {
     console.error("Failed to log inquiry to database", err);
