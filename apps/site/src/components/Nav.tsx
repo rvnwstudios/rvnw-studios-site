@@ -60,12 +60,6 @@ export function Nav() {
         </div>
 
         <div className="hidden items-center justify-end gap-4 md:flex md:justify-self-end">
-          <Link
-            href="/login"
-            className="rounded-full border border-[#2a2a28] px-5 py-3 font-mono text-[11px] tracking-[0.12em] text-grid uppercase transition-colors hover:border-grid hover:text-paper"
-          >
-            Sign In
-          </Link>
           <CtaButton
             href="/start-a-project"
             className="btn-hero inline-block rounded-full px-6 py-3 font-mono text-[13px] font-semibold tracking-[0.04em] text-ink"
@@ -125,13 +119,6 @@ export function Nav() {
                 </a>
               ))}
             </div>
-            <Link
-              href="/login"
-              onClick={() => setMenuOpen(false)}
-              className="mb-4 flex min-h-[44px] items-center justify-center rounded-full border border-[#2a2a28] py-3 text-center font-mono text-xs tracking-[0.12em] text-grid uppercase"
-            >
-              Sign In
-            </Link>
             <CtaButton
               href="/start-a-project"
               onClick={() => setMenuOpen(false)}
