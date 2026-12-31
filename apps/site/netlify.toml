@@ -9,14 +9,6 @@
   # still caught.
   SECRETS_SCAN_OMIT_PATHS = ".netlify/.next/cache/**"
 
-# Baseline security headers. No Content-Security-Policy yet — this site
-# embeds Cloudflare Turnstile and Cal.com, and a CSP needs verifying
-# against both before it can be enforced without breaking them.
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    X-Frame-Options = "SAMEORIGIN"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
-    Strict-Transport-Security = "max-age=63072000; includeSubDomains"
+# Security headers are set in next.config.ts so they reach every route,
+# including prerendered pages. Don't add them here as well: a duplicated
+# X-Frame-Options value can make browsers ignore it.
