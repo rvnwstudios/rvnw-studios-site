@@ -24,6 +24,7 @@ export async function generateMetadata({
   return {
     title: `${project.title} — RVNW Studios`,
     description: `${project.disciplines.join(" + ")} case study — ${project.title}.`,
+    alternates: { canonical: `/projects/${slug}` },
   };
 }
 

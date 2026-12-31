@@ -28,7 +28,10 @@ export function BookCallPanel() {
   }, []);
 
   return (
-    <div className="flex flex-col border border-[#2A2A28] bg-[#111110] p-8 sm:p-10">
+    <div
+      id="book-a-call"
+      className="flex scroll-mt-24 flex-col border border-[#2A2A28] bg-[#111110] p-8 sm:p-10"
+    >
       <span className="mb-4 block font-mono text-xs tracking-[0.15em] text-grid uppercase">
         Path 02
       </span>

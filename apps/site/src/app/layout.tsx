@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Public_Sans, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { CookieConsent } from "@/components/CookieConsent";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const publicSans = Public_Sans({
@@ -27,6 +28,7 @@ const description =
   "A digital studio building brand identity, websites, and product experiences. Scoped to the work, not a tier.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title,
   description,
   openGraph: {

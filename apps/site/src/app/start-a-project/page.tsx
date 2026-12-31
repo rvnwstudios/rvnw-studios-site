@@ -4,13 +4,21 @@ import { Footer } from "@/components/Footer";
 import { InquiryForm } from "@/components/start-a-project/InquiryForm";
 import { BookCallPanel } from "@/components/start-a-project/BookCallPanel";
 import { ContactPanel } from "@/components/start-a-project/ContactPanel";
+import { parseAttribution } from "@/lib/verticals";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/start-a-project" },
   title: "Start a Project — RVNW Studios",
   description: "Every project's scoped to what it actually needs — tell us about yours.",
 };
 
-export default function StartAProjectPage() {
+export default async function StartAProjectPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const attribution = parseAttribution(await searchParams);
+
   return (
     <>
       <Nav />
@@ -37,7 +45,7 @@ export default function StartAProjectPage() {
               <h2 className="mb-6 font-display text-2xl font-semibold text-paper sm:text-[28px]">
                 Send an Inquiry
               </h2>
-              <InquiryForm />
+              <InquiryForm initialAttribution={attribution} />
             </div>
 
             <ContactPanel />

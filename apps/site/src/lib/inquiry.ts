@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { VERTICAL_SLUGS } from "@/lib/verticals";
 
 // The six locked verticals, plus a catch-all so the dropdown doesn't force
 // a bad fit for inquiries outside the roster (added 2026-08-18).
@@ -73,6 +74,55 @@ export const inquirySchema = z.object({
   disciplines: z.array(z.enum(DISCIPLINES)).optional().default([]),
   budget: z.enum(BUDGET_RANGES).optional().or(z.literal("")),
   timeline: z.enum(TIMELINES).optional().or(z.literal("")),
+  // Hidden attribution fields the visitor never sees or edits. An overlength
+  // or otherwise unexpected value (routine for ad-platform UTM params) must
+  // be truncated/dropped rather than fail the whole submission — a bad
+  // hidden field should never cost a real lead.
+  sourceVertical: z
+    .string()
+    .trim()
+    .optional()
+    .or(z.literal(""))
+    .transform((v) => {
+      const truncated = v?.slice(0, 64) ?? "";
+      return (VERTICAL_SLUGS as readonly string[]).includes(truncated) ? truncated : "";
+    }),
+  sourcePage: z
+    .string()
+    .trim()
+    .optional()
+    .or(z.literal(""))
+    .transform((v) => v?.slice(0, 200)),
+  utmSource: z
+    .string()
+    .trim()
+    .optional()
+    .or(z.literal(""))
+    .transform((v) => v?.slice(0, 200)),
+  utmMedium: z
+    .string()
+    .trim()
+    .optional()
+    .or(z.literal(""))
+    .transform((v) => v?.slice(0, 200)),
+  utmCampaign: z
+    .string()
+    .trim()
+    .optional()
+    .or(z.literal(""))
+    .transform((v) => v?.slice(0, 200)),
+  utmContent: z
+    .string()
+    .trim()
+    .optional()
+    .or(z.literal(""))
+    .transform((v) => v?.slice(0, 200)),
+  utmTerm: z
+    .string()
+    .trim()
+    .optional()
+    .or(z.literal(""))
+    .transform((v) => v?.slice(0, 200)),
 });
 
 export type InquiryInput = z.infer<typeof inquirySchema>;

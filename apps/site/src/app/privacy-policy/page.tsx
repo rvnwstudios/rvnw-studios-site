@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LegalPageLayout, LegalSection } from "@/components/legal/LegalPageLayout";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy-policy" },
   title: "Privacy Policy — RVNW Studios",
   description: "How RVNW Studios collects, uses, and protects information from visitors to rvnwstudios.com.",
 };

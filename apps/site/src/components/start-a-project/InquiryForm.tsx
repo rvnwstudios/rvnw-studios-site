@@ -4,6 +4,8 @@ import { useRef, useState, type FormEvent } from "react";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { SubmitButton } from "../motion/SubmitButton";
 import { BUDGET_RANGES, DISCIPLINES, TIMELINES, VERTICALS } from "@/lib/inquiry";
+import type { Attribution } from "@/lib/verticals";
+import { VERTICAL_TO_INQUIRY_CATEGORY } from "@/lib/verticals";
 
 type FormState = {
   name: string;
@@ -52,8 +54,13 @@ const labelClass = "mb-2 block font-display text-[13px] font-semibold tracking-[
 const optionalTag = <span className="font-body text-[13px] font-normal text-grid"> (optional)</span>;
 const errorClass = "mt-2 font-body text-sm text-[#FF2D2D]";
 
-export function InquiryForm() {
-  const [values, setValues] = useState<FormState>(initialState);
+export function InquiryForm({ initialAttribution }: { initialAttribution?: Attribution }) {
+  const [values, setValues] = useState<FormState>(() => ({
+    ...initialState,
+    vertical: initialAttribution?.sourceVertical
+      ? VERTICAL_TO_INQUIRY_CATEGORY[initialAttribution.sourceVertical]
+      : "",
+  }));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -108,7 +115,19 @@ export function InquiryForm() {
       const res = await fetch("/api/inquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, company_website: honeypot, formLoadedAt, turnstileToken }),
+        body: JSON.stringify({
+          ...values,
+          company_website: honeypot,
+          formLoadedAt,
+          turnstileToken,
+          sourceVertical: initialAttribution?.sourceVertical ?? "",
+          sourcePage: initialAttribution?.sourcePage ?? "",
+          utmSource: initialAttribution?.utmSource ?? "",
+          utmMedium: initialAttribution?.utmMedium ?? "",
+          utmCampaign: initialAttribution?.utmCampaign ?? "",
+          utmContent: initialAttribution?.utmContent ?? "",
+          utmTerm: initialAttribution?.utmTerm ?? "",
+        }),
       });
 
       if (!res.ok) {

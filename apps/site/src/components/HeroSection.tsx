@@ -2,6 +2,7 @@
 
 import { motion, type Variants } from "framer-motion";
 import { RMark } from "./RMark";
+import { CtaButton } from "./motion/CtaButton";
 import { HeroGrid } from "./HeroGrid";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { DURATION, EASE_OUT, STAGGER } from "@/lib/motion";
@@ -104,6 +105,10 @@ export function HeroSection() {
                 <span key={wi} className="mr-[0.28em] inline-block overflow-hidden">
                   <motion.span className="inline-block" variants={word}>
                     {w}
+                    {/* A real space keeps the heading readable as words for
+                        search and screen readers; it collapses visually at
+                        the end of each inline-block, so spacing is unchanged. */}
+                    {!(li === HEADLINE_LINES.length - 1 && wi === line.length - 1) && " "}
                   </motion.span>
                 </span>
               ))}
@@ -119,12 +124,24 @@ export function HeroSection() {
           <p className="font-body text-lg leading-relaxed text-grid text-pretty sm:text-xl">
             No tiers, no templates. We scope the work in front of us and price it the same way.
           </p>
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-[#2a2a28] px-5 py-2.5">
-            <span className="available-dot" />
-            <span className="font-mono text-[11px] tracking-[0.12em] text-grid uppercase">
-              Available for Select Projects
-            </span>
+          <div className="flex flex-wrap gap-3">
+            <CtaButton
+              href="/start-a-project"
+              className="btn-hero inline-flex min-h-[48px] items-center justify-center rounded-full px-6 py-3.5 font-mono text-[14px] font-semibold tracking-[0.03em] text-ink sm:px-8 sm:text-[15px]"
+            >
+              Start a Project
+            </CtaButton>
+            <CtaButton
+              href="/start-a-project#book-a-call"
+              className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-[#2a2a28] px-6 py-3.5 font-mono text-[14px] font-semibold tracking-[0.03em] text-paper transition-colors hover:border-grid sm:px-8 sm:text-[15px]"
+            >
+              Book a Call
+            </CtaButton>
           </div>
+          <p className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.12em] text-grid uppercase">
+            <span className="available-dot" aria-hidden="true" />
+            Available for Select Projects
+          </p>
         </motion.div>
       </div>
 
