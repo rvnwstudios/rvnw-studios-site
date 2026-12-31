@@ -20,7 +20,7 @@ export default function LoginPage() {
       <main className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-ink px-6 pt-[104px] pb-20 sm:px-8 sm:pt-[128px] md:min-h-[calc(100vh-68px)] md:px-12 lg:px-20">
         <div className="w-full max-w-[440px] text-center">
           <RMark size={32} className="mx-auto mb-8 h-8 w-8" />
-          <h1 className="mb-4 font-display text-2xl font-semibold text-paper sm:text-[28px]">
+          <h1 className="mb-4 font-display text-2xl font-semibold text-balance text-paper sm:text-[28px]">
             The client portal isn&apos;t open yet.
           </h1>
           <p className="font-body text-base leading-relaxed text-grid">
