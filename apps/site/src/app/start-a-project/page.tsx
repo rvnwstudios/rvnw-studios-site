@@ -7,6 +7,7 @@ import { ContactPanel } from "@/components/start-a-project/ContactPanel";
 import { parseAttribution } from "@/lib/verticals";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/start-a-project" },
   title: "Start a Project — RVNW Studios",
   description: "Every project's scoped to what it actually needs — tell us about yours.",
 };

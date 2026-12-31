@@ -13,6 +13,7 @@ const SOURCE_VERTICAL = "fitness-performance" as const;
 const SOURCE_PAGE = "/for/fitness-performance";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/for/fitness-performance" },
   title: "Fitness & Performance — RVNW Studios",
   description:
     "For sports performance facilities, training academies, and multi-coach studios: turn interest into booked sessions and recurring members.",

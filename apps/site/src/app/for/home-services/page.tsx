@@ -13,6 +13,7 @@ const SOURCE_VERTICAL = "home-services" as const;
 const SOURCE_PAGE = "/for/home-services";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/for/home-services" },
   title: "Home Services & Contractors — RVNW Studios",
   description:
     "For established contractors and home services businesses: turn local search traffic into qualified projects.",

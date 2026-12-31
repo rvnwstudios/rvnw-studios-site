@@ -5,6 +5,7 @@ import { ProjectsGrid } from "@/components/projects/ProjectsGrid";
 import { getProjects } from "@/lib/projects";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/projects" },
   title: "Projects — RVNW Studios",
   description: "Case studies across DTC, e-commerce, startups, hospitality, sports, and service businesses.",
 };
