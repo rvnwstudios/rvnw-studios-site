@@ -1,7 +1,6 @@
 import { VERTICALS } from "@/lib/inquiry";
 
 export const VERTICAL_SLUGS = [
-  "aesthetics-healthcare",
   "home-services",
   "fitness-performance",
 ] as const;
@@ -18,7 +17,6 @@ export function isVerticalSlug(value: string): value is VerticalSlug {
  * read-only lookup layered on top of both.
  */
 export const VERTICAL_TO_INQUIRY_CATEGORY: Record<VerticalSlug, (typeof VERTICALS)[number]> = {
-  "aesthetics-healthcare": "DTC",
   "home-services": "Service-based",
   "fitness-performance": "Sports & Fitness",
 };
@@ -31,9 +29,11 @@ export const VERTICAL_TO_INQUIRY_CATEGORY: Record<VerticalSlug, (typeof VERTICAL
  * time via getProjectBySlug, never duplicated here as content.
  */
 export const VERTICAL_PROJECT_SLUGS: Record<VerticalSlug, string[]> = {
-  "aesthetics-healthcare": ["carters-essentials", "thread-house-ink", "moneysmith"],
-  "home-services": ["moneysmith", "thread-house-ink", "push-play"],
-  "fitness-performance": ["hitters-quarters", "push-play", "staxx-extreme"],
+  // Each card has to match the page's problem: urgent calls, quoting, and
+  // self-serve booking. aesthetics-healthcare is held until there's a case
+  // study that fits it.
+  "home-services": ["staxx-extreme", "thread-house-ink", "push-play"],
+  "fitness-performance": ["hitters-quarters", "push-play"],
 };
 
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
